@@ -204,19 +204,22 @@ class BzuTechE2ETests(StaticLiveServerTestCase):
         driver.get(f"{self.live_server_url}/forum/sobre-empresa/")
         time.sleep(1.5)
 
-        # 3. Rola a tela até a seção do Carrossel de Parceiros ("Casos reais")
-        carrossel = driver.find_element(By.ID, "carrossel-casos")
+        # 3. Rola a tela até a seção do Carrossel de casos ("Casos reais")
+        carrossel = driver.find_element(By.CSS_SELECTOR, "[data-carrossel]")
         driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", carrossel)
         time.sleep(2)
 
-        # 4. Clica na seta da direita (Próximo) 3 vezes até chegar na Parlacom
-        btn_proximo = driver.find_element(By.CSS_SELECTOR, ".carrossel__seta[data-direcao='1']")
-        
-        for _ in range(3):
+        def card_central():
+            card = driver.find_element(By.CSS_SELECTOR, ".case-card[data-slot='centro']")
+            return card.get_attribute("textContent")
+
+        # 4. O carrossel começa com a M. Dias Branco no centro
+        self.assertTrue(carrossel.is_displayed())
+        self.assertIn("M. Dias Branco", card_central())
+
+        # 5. Clica na seta da direita (Próximo) e percorre os casos
+        btn_proximo = driver.find_element(By.CSS_SELECTOR, ".carousel-item[data-dir='1']")
+        for esperado in ["Smartlet", "LAFEPE", "M. Dias Branco"]:
             btn_proximo.click()
             time.sleep(1.5)
-
-        # 5. Validação da exibição do carrossel e conteúdo
-        self.assertTrue(carrossel.is_displayed())
-        self.assertIn("Parlacom", driver.page_source)
-        self.assertIn("M. Dias Branco", driver.page_source)
+            self.assertIn(esperado, card_central())
