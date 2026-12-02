@@ -3,6 +3,7 @@ import random
 import time
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
@@ -213,13 +214,30 @@ class BzuTechE2ETests(StaticLiveServerTestCase):
             card = driver.find_element(By.CSS_SELECTOR, ".case-card[data-slot='centro']")
             return card.get_attribute("textContent")
 
-        # 4. O carrossel começa com a M. Dias Branco no centro
-        self.assertTrue(carrossel.is_displayed())
-        self.assertIn("M. Dias Branco", card_central())
+        casos = ["LAFEPE", "M. Dias Branco", "Smartlet"]   # ordem dos cards na página
 
-        # 5. Clica na seta da direita (Próximo) e percorre os casos
+        def indice_central():
+            texto = card_central()
+            return next(i for i, nome in enumerate(casos) if nome in texto)
+
+        # 4. Troca automática: sem o mouse em cima, o card central muda sozinho
+        self.assertTrue(carrossel.is_displayed())
+        antes = indice_central()
+        time.sleep(5)                                   # intervalo da página = 3,5s
+        self.assertNotEqual(antes, indice_central())
+
+        # 5. Com o mouse sobre o carrossel a troca automática pausa
+        ActionChains(driver).move_to_element(carrossel).perform()
+        time.sleep(0.5)
+        pausado = indice_central()
+        time.sleep(6)
+        self.assertEqual(pausado, indice_central())
+
+        # 6. Clica na seta da direita (Próximo) e percorre os casos manualmente
         btn_proximo = driver.find_element(By.CSS_SELECTOR, ".carousel-item[data-dir='1']")
-        for esperado in ["Smartlet", "LAFEPE", "M. Dias Branco"]:
+        atual = pausado
+        for _ in casos:
             btn_proximo.click()
             time.sleep(1.5)
-            self.assertIn(esperado, card_central())
+            atual = (atual + 1) % len(casos)
+            self.assertIn(casos[atual], card_central())

@@ -269,14 +269,19 @@
         width: 228px;
         height: 94px;
         margin: -1px;
-        padding: 15px;                 /* 16px do Figma menos o contorno */
+        padding: 15px 0;               /* 16px do Figma menos o contorno */
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
+        align-items: center;           /* Figma: coluna de texto de 200px centralizada no card */
         background: var(--orange-50);
         border: 1px solid var(--orange-100);
         border-radius: 49px 49px 49px 0;
     }
+    .integrante__curso,
+    .integrante__nome,
+    .integrante__email { width: 200px; max-width: calc(100% - 24px); }
+    .integrante__nome { white-space: nowrap; }
     .integrante__curso {
         font-family: var(--font-caption);
         font-size: var(--fs-caption);
@@ -295,10 +300,60 @@
         font-size: var(--fs-body-sm);
         line-height: var(--lh-body-sm);
         color: var(--grey-625);
-        text-decoration: none;
+        text-decoration: underline transparent;
+        transition: color var(--fade-dur) ease, text-decoration-color var(--fade-dur) ease;   /* link: fade rápido */
     }
-    .integrante__email:hover { color: var(--orange-500); text-decoration: underline; }
+    .integrante__email:hover { color: var(--orange-500); text-decoration-color: var(--orange-500); }
     .integrante__email:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+
+    /* ---------- Integrantes: o balão aparece ao passar o mouse ----------
+       A foto fica sempre visível; no hover (ou foco pelo teclado) ela inclina e ganha
+       o anel laranja, e o balão "chega" como uma mensagem de chat: sai do canto reto
+       (perto da foto) com um leve exagero de mola, e as linhas sobem em sequência.
+       Ao sair, o balão recolhe rápido e sem mola. Em telas de toque fica sempre visível. */
+    .integrante img {
+        transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .integrante:hover img,
+    .integrante:focus-within img {
+        transform: scale(1.06) rotate(-4deg);
+        box-shadow: 0 0 0 4px var(--orange-500);
+    }
+    @media (hover: hover) {
+        .integrante__card {
+            opacity: 0;
+            transform: translateX(-20px) scale(0.6);
+            transform-origin: 0 100%;          /* canto reto do balão = "rabinho" junto da foto */
+            transition: opacity 0.15s ease-in, transform 0.18s cubic-bezier(0.3, 0, 1, 1);
+        }
+        .integrante:hover .integrante__card,
+        .integrante:focus-within .integrante__card {
+            opacity: 1;
+            transform: none;
+            transition: opacity 0.2s ease-out, transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .integrante:hover .integrante__card > *,
+        .integrante:focus-within .integrante__card > * {
+            animation: integranteLinha 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .integrante .integrante__card > :nth-child(1) { animation-delay: 0.08s; }
+        .integrante .integrante__card > :nth-child(2) { animation-delay: 0.13s; }
+        .integrante .integrante__card > :nth-child(3) { animation-delay: 0.18s; }
+    }
+    @keyframes integranteLinha {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .integrante img,
+        .integrante__card { transition: opacity 0.15s ease; }
+        .integrante:hover img,
+        .integrante:focus-within img { transform: none; }
+        .integrante__card,
+        .integrante:hover .integrante__card,
+        .integrante:focus-within .integrante__card { transform: none; }
+        .integrante .integrante__card > * { animation: none !important; }
+    }
 
     /* ---------- Feedback ---------- */
     .fale-feedback {
@@ -352,6 +407,7 @@
         background: var(--white);
         border: 1px solid var(--orange-100);
         border-radius: 2px;
+        transition: background-color var(--fade-dur) ease, border-color var(--fade-dur) ease;   /* campos: fade rápido */
         font-family: var(--font-body);
         font-size: var(--fs-body-md);
         line-height: var(--lh-body-md);
@@ -359,10 +415,11 @@
     }
     .campo-texto__area::placeholder { color: var(--text-placeholder); opacity: 1; }
     /* Text Area (Styleguide §2.8): hover laranja; foco mantém a borda e mostra o anel de 2px */
-    .campo-texto__area:hover { background: var(--surface-action-hover-alt); border-color: var(--border-action); }
+    .campo-texto__area:hover:not(:focus) { background-color: var(--surface-action-hover-alt); border-color: var(--border-action); }
     .campo-texto__area:hover::placeholder { color: var(--text-action-hover-alt); }
     .campo-texto__area:focus { outline: none; }
-    .campo-texto__area:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; background: var(--white); border-color: var(--border-default); }
+    .campo-texto__area:focus { background: var(--white); border-color: var(--border-default); }
+    .campo-texto__area[data-foco-teclado] { outline: 2px solid var(--border-focus); outline-offset: 2px; }
     .campo-texto__contador {
         height: 20px;
         text-align: right;
@@ -422,6 +479,8 @@
         .fale-time, .fale-feedback { gap: 48px; }
         .integrante__card { width: auto; flex: 1 1 auto; min-width: 0; }
         .integrante__email { overflow-wrap: anywhere; }
+        .integrante__card { height: auto; min-height: 94px; }
+        .integrante__nome { white-space: normal; }
     }
 </style>
 

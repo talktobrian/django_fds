@@ -286,7 +286,7 @@ Order: `.card-info-item` (title "Entrar" H5 + Body/sm caption) → Input ("Usuá
 
 ### 2.13 Balloon (user chat bubble) — page `902:807`
 - bg `Surface/default` #fbeae5 (orange-50), **no border**, padding 12, hug width.
-- Radius **24 24 24 0** (TL TR BR BL) — square bottom-left corner = the "tail". CSS `border-radius:24px 24px 24px 0;`
+- Figma component draws radius 24 24 24 0 (square bottom-left), but the user decided (2026-12-01) the user's bubble — which sits on the RIGHT — must have its square "tail" at the **bottom-right**: CSS `border-radius:24px 24px 0 24px;`
 - Text Body/md 16/20 `Text/body` #1e1e1e. Prop: Text.
 - BRIAN replies in the prototype are plain text (no bubble) — check the BRIAN chat frames before styling bot messages.
 

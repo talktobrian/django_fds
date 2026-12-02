@@ -408,11 +408,8 @@ a { color: var(--link); }
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .button--primary { background: var(--orange-500); color: var(--white); }
-.button--primary:hover { background: var(--orange-900); border-color: var(--orange-900); }
 .button--outline { background: var(--white); color: var(--orange-500); }
-.button--outline:hover { background: var(--orange-50); }
 .button--outline-secondary { background: var(--white); color: var(--purple-500); border-color: var(--purple-500); }
-.button--outline-secondary:hover { background: var(--purple-50); }
 .button--transparent { background: transparent; color: var(--orange-500); border-color: transparent; }
 .button:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }   /* sempre laranja, até no outline-secondary */
 .button:disabled,
@@ -444,10 +441,12 @@ a { color: var(--link); }
     color: var(--grey-775);
 }
 .campo__input::placeholder { color: var(--grey-375); opacity: 1; }
-.campo__input:hover { background: var(--surface-action-hover-alt); border-color: var(--border-action-hover-alt); color: var(--text-action-hover-alt); }
+.campo__input:hover { color: var(--text-action-hover-alt); }
 /* Figma: no foco a borda continua orange-100; anel de 2px a 2px de distância (vermelho no erro) */
 .campo__input:focus { outline: none; }
-.campo__input:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; background: var(--white); border-color: var(--orange-100); color: var(--grey-775); }
+/* Anel só quando o campo foi alcançado com Tab (base.html marca data-foco-teclado); some ao digitar */
+.campo__input:focus { background: var(--white); border-color: var(--orange-100); color: var(--grey-775); }
+.campo__input[data-foco-teclado] { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .campo__dica {
     margin-top: -8px;                      /* Figma: 4px entre campo e dica (gap do grupo é 12px) */
     font-family: var(--font-body);
@@ -464,10 +463,10 @@ a { color: var(--link); }
     line-height: 1;
     color: var(--red-500);
 }
-.campo--erro .campo__input { border-color: var(--red-500); color: var(--red-625); }
-.campo--erro .campo__input:hover,
-.campo--erro .campo__input:focus-visible { background: var(--surface-error); border-color: var(--red-500); color: var(--red-625); }
-.campo--erro .campo__input:focus-visible { outline-color: var(--border-error); }
+.campo--erro .campo__input { --sl-bd: var(--red-500); --sl-bd-to: var(--red-500); --sl-bg-to: var(--surface-error); color: var(--red-625); }
+.campo--erro .campo__input:hover { color: var(--red-625); }
+.campo--erro .campo__input:focus { background: var(--surface-error); border-color: var(--red-500); color: var(--red-625); }
+.campo--erro .campo__input[data-foco-teclado] { outline-color: var(--border-error); }
 
 /* ===== LOGIN / CRIAR CONTA (Figma: login-* / signup-*) ===== */
 .auth {
@@ -556,11 +555,11 @@ a { color: var(--link); }
     transition: var(--transition);
 }
 .form-control::placeholder { color: var(--text-placeholder); opacity: 1; }
-.form-control:hover { background-color: var(--surface-action-hover-alt); border-color: var(--border-action-hover-alt); }
 /* Figma: no foco a borda NÃO muda; aparece um anel de 2px a 2px de distância */
 .form-control:focus { outline: none; }
-.form-control:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; background-color: var(--input-bg); border-color: var(--border-color); }
-.form-control:disabled { background-color: var(--surface-disabled); border-color: var(--border-disabled); color: var(--text-disabled); }
+.form-control:focus { background-color: var(--input-bg); border-color: var(--border-color); }
+.form-control[data-foco-teclado] { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.form-control:disabled { background: var(--surface-disabled); border-color: var(--border-disabled); color: var(--text-disabled); }
 textarea.form-control { resize: vertical; min-height: 100px; }
 
 /* Primário = Button Type=default (skill §2.4): contorno 1px por fora, raio visível 3px, Momo Trust Display 20px */
@@ -578,7 +577,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     cursor: pointer;
     transition: var(--transition);
 }
-.btn-primary:hover { background-color: var(--surface-action-hover); border-color: var(--border-action-hover); }
 
 /* Secundário = Button Type=outline (use class="btn-secondary") */
 .btn-secondary {
@@ -594,7 +592,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     cursor: pointer;
     transition: var(--transition);
 }
-.btn-secondary:hover { background: var(--surface-action-hover-alt); }
 
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
@@ -833,7 +830,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.quiz-opcao:hover { background: var(--surface-action-hover-alt); border-color: var(--border-action-hover-alt); color: var(--text-action-hover-alt); }
+.quiz-opcao:hover { color: var(--text-action-hover-alt); }
 .quiz-opcao input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--orange-500); }
 .quiz-opcao input:focus { outline: none; }
 .quiz-opcao:has(input:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
@@ -991,7 +988,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     cursor: pointer;
 }
 .btn-new-chat svg { flex-shrink: 0; }
-.btn-new-chat:hover { background: var(--surface-dark); border-color: var(--border-dark-hover); }   /* Side Bar §2.9: hover escurece */
 .btn-new-chat:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }   /* anel 1px depois da borda */
 .btn-new-chat:disabled { background: var(--surface-disabled); border-color: var(--border-disabled); color: var(--text-disabled); cursor: not-allowed; }
 
@@ -999,8 +995,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     background: var(--grey-775);
     border: 1px solid var(--grey-775);
 }
-.conversation-item:hover,
-.conversation-item:focus-within { background: var(--grey-625); border-color: var(--grey-625); }
 .conversation-item.active { border-color: var(--orange-500); color: var(--grey-50); }
 .conversation-link {
     flex: 1;
@@ -1085,7 +1079,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     max-width: min(580px, 85%);
     padding: 12px;
     background: var(--orange-50);
-    border-radius: 24px 24px 24px 0;
+    border-radius: 24px 24px 0 24px;      /* ponta reta embaixo à direita: balão do usuário fica à direita */
 }
 
 /* Botões de resposta do quiz (Button outline, 40px, Body/md) */
@@ -1108,7 +1102,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     opacity: 0;
     animation: opcaoEntra 0.35s ease forwards;
 }
-.quiz-chat-opcao:hover { background: var(--orange-50); }
 .quiz-chat-opcao:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
 .quiz-chat-opcao:nth-child(2) { animation-delay: 0.07s; }
 .quiz-chat-opcao:nth-child(3) { animation-delay: 0.14s; }
@@ -1131,9 +1124,9 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     font-size: var(--fs-body-md);
     color: var(--grey-775);
 }
-.quiz-chat-texto input:hover { background: var(--surface-action-hover-alt); border-color: var(--border-action-hover-alt); }
 .quiz-chat-texto input:focus { outline: none; }
-.quiz-chat-texto input:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; background: var(--white); border-color: var(--border-default); }
+.quiz-chat-texto input:focus { background: var(--white); border-color: var(--border-default); }
+.quiz-chat-texto input[data-foco-teclado] { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .quiz-chat-texto .quiz-chat-opcao { opacity: 1; animation: none; }
 
 /* Digitando */
@@ -1175,8 +1168,8 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     border: 1px solid var(--orange-100);
     border-radius: 5px;
 }
-.gemini-input-form:hover { background: var(--surface-action-hover-alt); border-color: var(--border-action-hover-alt); }
-.gemini-input-form:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; background: var(--white); border-color: var(--border-default); }   /* Field: foco = anel, borda não muda */
+.gemini-input-form:focus-within { background: var(--white); border-color: var(--border-default); }
+.gemini-input-form:has(input[data-foco-teclado]) { outline: 2px solid var(--border-focus); outline-offset: 2px; }   /* Field: foco = anel, borda não muda */
 .gemini-input-form input[type="text"] {
     flex: 1;
     min-width: 0;
@@ -1219,7 +1212,6 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     border-radius: 3px;
     color: var(--white);
 }
-.btn-send-icon:hover:not(:disabled) { background: var(--orange-900); border-color: var(--orange-900); }
 .btn-attach:focus-visible,
 .btn-send-icon:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
 .btn-attach:disabled,
@@ -1353,7 +1345,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     bottom: 1px;
     height: 2px;
     background: var(--alerta-cor);
-    transform-origin: left;
+    transform-origin: right;                /* ancorada à direita: encolhe da esquerda para a direita */
     animation: alertaTempo 7s linear forwards;
 }
 .alerta.is-pausado .alerta__tempo { animation-play-state: paused; }
@@ -1401,7 +1393,9 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     color: var(--grey-500);
     cursor: pointer;
 }
-.bzu-popup-close:hover { background: var(--grey-50); color: var(--grey-775); }
+.bzu-popup-close:hover { color: var(--grey-775); }
+.bzu-popup-card:focus,
+.bzu-popup-card:focus-visible { outline: none; }   /* recebe o foco ao abrir só para prender o Tab no popup */
 .bzu-popup-close:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
 .bzu-popup-mascote { align-self: center; width: 24px; height: 36px; }
 .bzu-popup-info { display: flex; flex-direction: column; gap: 4px; text-align: center; }
@@ -1445,4 +1439,116 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     .bzu-popup-card { animation: none; opacity: 1; }
     .alerta__tempo { animation: alertaTempo 7s linear forwards; }
     .chat-sidebar { transition: none; }
+}
+
+
+/* ===== HOVER COM DESLIZE =====
+   Em vez de trocar a cor de uma vez, a nova cor entra deslizando da esquerda.
+   Cada fundo/contorno é um gradiente "cor nova | cor atual" com o dobro da largura;
+   no hover ele anda para a esquerda. As cores de cada componente vêm das variáveis --sl-*. */
+:root {
+    --slide-dur: 0.35s;
+    --slide-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --fade-dur: 0.15s;                   /* campos de texto */
+}
+
+/* --- Superfície + contorno --- */
+.button--primary, .btn-primary, .btn-send-icon {
+    --sl-bg: var(--orange-500); --sl-bd: var(--orange-500);
+    --sl-bg-to: var(--orange-900); --sl-bd-to: var(--orange-900);
+}
+.button--outline, .btn-secondary, .quiz-chat-opcao {
+    --sl-bg: var(--white); --sl-bd: var(--orange-500);
+    --sl-bg-to: var(--orange-50); --sl-bd-to: var(--orange-500);
+}
+.button--outline-secondary {
+    --sl-bg: var(--white); --sl-bd: var(--purple-500);
+    --sl-bg-to: var(--purple-50); --sl-bd-to: var(--purple-500);
+}
+.campo__input, .form-control, .quiz-opcao, .quiz-chat-texto input, .gemini-input-form {
+    --sl-bg: var(--white); --sl-bd: var(--border-default);
+    --sl-bg-to: var(--surface-action-hover-alt); --sl-bd-to: var(--border-action-hover-alt);
+}
+.btn-new-chat {
+    --sl-bg: var(--grey-625); --sl-bd: var(--grey-625);
+    --sl-bg-to: var(--surface-dark); --sl-bd-to: var(--border-dark-hover);
+}
+.conversation-item {
+    --sl-bg: var(--grey-775); --sl-bd: var(--grey-775);
+    --sl-bg-to: var(--grey-625); --sl-bd-to: var(--grey-625);
+}
+.bzu-popup-close {
+    --sl-bg: transparent; --sl-bd: transparent;
+    --sl-bg-to: var(--grey-50); --sl-bd-to: transparent;
+}
+
+.button--primary, .button--outline, .button--outline-secondary,
+.btn-primary, .btn-secondary,
+.quiz-opcao, .quiz-chat-opcao, .bzu-popup-close {
+    border-color: transparent;
+    background:
+        linear-gradient(90deg, var(--sl-bg-to) 50%, var(--sl-bg) 50%) padding-box,
+        linear-gradient(90deg, var(--sl-bd-to) 50%, var(--sl-bd) 50%) border-box;
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
+    transition: background-position var(--slide-dur) var(--slide-ease),
+                color var(--slide-dur) var(--slide-ease);
+}
+:is(.button--primary, .button--outline, .button--outline-secondary,
+    .btn-primary, .btn-secondary,
+    .quiz-opcao, .quiz-chat-opcao, .bzu-popup-close):hover:not(:disabled) {
+    background-position: 0 0;
+}
+
+/* --- Chat (nova conversa, histórico, enviar, anexar): fade rápido, sem deslize --- */
+.btn-send-icon, .btn-new-chat, .conversation-item {
+    background: var(--sl-bg);
+    border-color: var(--sl-bd);
+}
+.btn-send-icon, .btn-new-chat, .conversation-item, .btn-attach {
+    transition: background-color var(--fade-dur) ease, border-color var(--fade-dur) ease, color var(--fade-dur) ease;
+}
+:is(.btn-send-icon, .btn-new-chat, .conversation-item):hover:not(:disabled),
+.conversation-item:focus-within {
+    background-color: var(--sl-bg-to);
+    border-color: var(--sl-bd-to);
+}
+
+/* --- Campos de texto: em vez do deslize, um fade rápido --- */
+.campo__input, .form-control, .quiz-chat-texto input, .gemini-input-form {
+    background: var(--sl-bg);
+    border-color: var(--sl-bd);
+    transition: background-color var(--fade-dur) ease, border-color var(--fade-dur) ease, color var(--fade-dur) ease;
+}
+:is(.campo__input, .form-control, .quiz-chat-texto input, .gemini-input-form):hover:not(:disabled):not(:focus-within) {
+    background-color: var(--sl-bg-to);
+    border-color: var(--sl-bd-to);
+}
+
+/* --- Texto (links do menu, rodapé e links de texto) --- */
+.nav-links a                { --sl-tx: var(--grey-775);  --sl-tx-to: var(--orange-500); }
+.nav-links a.active,
+.nav-entrar                 { --sl-tx: var(--orange-500); --sl-tx-to: var(--orange-625); }
+.footer a                   { --sl-tx: var(--grey-225);  --sl-tx-to: var(--orange-500); }
+.footer a.active            { --sl-tx: var(--orange-500); --sl-tx-to: var(--orange-625); }
+.nav-links a, .nav-entrar, .footer a {
+    background: linear-gradient(90deg, var(--sl-tx-to) 50%, var(--sl-tx) 50%) 100% 0 / 200% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;   /* o texto mostra o gradiente; ícones e sublinhado seguem `color` */
+    transition: background-position var(--slide-dur) var(--slide-ease),
+                color var(--slide-dur) var(--slide-ease);
+}
+:is(.nav-links a, .nav-entrar, .footer a):hover {
+    background-position: 0 0;
+}
+
+/* --- Links sublinhados (Link do styleguide): fade rápido, sem deslize --- */
+.auth-card__conta a, .chat-info__texto a {
+    transition: color var(--fade-dur) ease, text-decoration-color var(--fade-dur) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root { --slide-dur: 0s; --fade-dur: 0s; }
 }

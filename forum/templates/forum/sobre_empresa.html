@@ -149,9 +149,9 @@
         width: var(--blob-hero, 386px);
         border-radius: 50% 50% 0 50%;
     }
-    .bzu-blob--servicos {             /* 312px, canto reto embaixo à esquerda; sai 156px da faixa escura */
+    .bzu-blob--servicos {             /* 312px, canto reto embaixo à esquerda; sai 30px da faixa escura (Figma y 1578–1890, faixa termina em 1860) */
         z-index: 2;
-        bottom: -156px;
+        bottom: -30px;
         left: 0;
         width: var(--blob-pequeno, 312px);
         border-radius: 50% 50% 50% 0;
@@ -220,17 +220,19 @@
     .bzu-servicos .bzu-intro h2 { color: var(--text-heading-dark); }
     .bzu-servicos .bzu-intro p { color: var(--text-caption-dark); }
 
+    /* Figma 189:2627 "chats": cards de 164px em zigue-zague; o da direita fica
+       50px abaixo do 1º e 50px acima do 3º (coluna 514 com gap 264, card 509 centralizado) */
     .bzu-chats {
         width: 100%;
         max-width: 868px;
         display: flex;
         flex-direction: column;
-        gap: 47px;                        /* 171 − 124 no Figma */
+        gap: 50px;
     }
     .bzu-chat {
         width: 100%;
         max-width: 514px;
-        min-height: 124px;
+        min-height: 164px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -238,12 +240,12 @@
         padding: 24px;
         background: var(--surface-action);
         color: var(--text-on-action);
-        border-radius: 62px 62px 62px 0;  /* Figma 80/402/402/0, limitado a 62 (metade da altura) */
+        border-radius: 80px 82px 82px 0;  /* Figma 80/402/402/0, 402 limitado a 82 (metade de 164) */
     }
     .bzu-chat--direita {
         max-width: 509px;
         align-self: flex-end;
-        border-radius: 62px 62px 0 62px;  /* Figma 402/80/0/402 */
+        border-radius: 82px 80px 0 82px;  /* Figma 402/80/0/402 */
     }
     .bzu-chat h3 { text-align: center; color: var(--text-on-action); }
     .bzu-chat p { color: var(--text-on-action); }
@@ -310,13 +312,17 @@
         background: rgb(11 11 11 / 0.8);
         color: var(--text-heading-dark);
         overflow-y: auto;
-        opacity: 0;
-        transition: opacity 0.2s ease;
+        /* hover: a camada escura sobe de baixo para cima (o card tem overflow: hidden) */
+        transform: translateY(101%);
+        transition: transform 0.25s cubic-bezier(0.3, 0, 1, 1);           /* saída: acelera para baixo */
     }
     .case-card__conteudo h3,
     .case-card__conteudo p { color: var(--text-heading-dark); }
     .case-card:hover .case-card__conteudo,
-    .case-card:focus-visible .case-card__conteudo { opacity: 1; }
+    .case-card:focus-visible .case-card__conteudo {
+        transform: none;
+        transition: transform 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);       /* entrada: desacelera ao chegar */
+    }
     .case-card:focus-visible { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--border-focus); }
 
     /* Carousel (Styleguide §2.20) */
@@ -328,14 +334,20 @@
         width: 42px;                      /* 40 + contorno 1px por fora */
         height: 42px;
         padding: 0;
-        border: 1px solid var(--border-action);
+        border: 1px solid transparent;
         border-radius: 50%;
-        background: var(--surface-default-secondary);
+        /* hover com deslize (style.css "HOVER COM DESLIZE"): o fundo laranja-claro entra pela esquerda */
+        background:
+            linear-gradient(90deg, var(--surface-action-hover-alt) 50%, var(--surface-default-secondary) 50%) padding-box,
+            linear-gradient(var(--border-action), var(--border-action)) border-box;
+        background-size: 200% 100%, 100% 100%;
+        background-position: 100% 0, 0 0;
+        background-repeat: no-repeat;
         color: var(--icon-action);
         cursor: pointer;
-        transition: background-color 0.2s ease;
+        transition: background-position var(--slide-dur) var(--slide-ease);
     }
-    .carousel-item:hover { background: var(--surface-action-hover-alt); }
+    .carousel-item:hover:not(:disabled) { background-position: 0 0, 0 0; }
     .carousel-item:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
     .carousel-item:disabled { background: var(--surface-disabled); border-color: var(--border-disabled); color: var(--icon-disabled); cursor: not-allowed; }
     .carousel-bar {
@@ -387,7 +399,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .case-card, .carousel-bar__thumb, .case-card__conteudo { transition: none; }
+        .case-card, .carousel-bar__thumb, .case-card__conteudo,
+        .case-card:hover .case-card__conteudo,
+        .case-card:focus-visible .case-card__conteudo { transition: none; }
     }
 
     /* ---------- Telas menores ---------- */
@@ -397,7 +411,7 @@
         .bzu-hero__texto { flex-basis: auto; }
         .bzu-hero__midia { flex-basis: auto; }
         .bzu-blob--hero { bottom: -100px; }
-        .bzu-blob--servicos { bottom: -110px; }
+        .bzu-blob--servicos { bottom: -20px; }
         .bzu-blob--casos { display: none; }
 
         /* carrossel: um card por vez */
@@ -440,14 +454,47 @@
             thumb.style.left = (atual * (95 - 42) / (total - 1)) + 'px';
         }
 
+        function avancar(passo) {
+            atual = (atual + passo + total) % total;
+            desenhar();
+        }
+
+        /* Troca automática a cada 3,5s; pausa com o mouse/foco no carrossel, com a aba
+           escondida, e não roda para quem pediu menos movimento no sistema */
+        const INTERVALO = 3500;
+        const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let timer = null;
+        let pausado = false;
+        const lista = raiz.querySelector('.bzu-carrossel__lista');
+        function parar() {
+            clearInterval(timer);
+            timer = null;
+            lista.setAttribute('aria-live', 'polite');  /* leitor de tela anuncia só trocas manuais */
+        }
+        function iniciar() {
+            parar();
+            if (semMovimento || pausado || document.hidden) return;
+            lista.setAttribute('aria-live', 'off');
+            timer = setInterval(function () { avancar(1); }, INTERVALO);
+        }
+
         raiz.querySelectorAll('[data-dir]').forEach(function (botao) {
             botao.addEventListener('click', function () {
-                atual = (atual + Number(botao.dataset.dir) + total) % total;
-                desenhar();
+                avancar(Number(botao.dataset.dir));
+                iniciar();                      /* clique manual reinicia a contagem */
             });
         });
+        raiz.addEventListener('mouseenter', function () { pausado = true; parar(); });
+        raiz.addEventListener('mouseleave', function () { pausado = false; iniciar(); });
+        raiz.addEventListener('focusin', function () { pausado = true; parar(); });
+        raiz.addEventListener('focusout', function (e) {
+            if (!raiz.contains(e.relatedTarget)) { pausado = false; iniciar(); }
+        });
+        document.addEventListener('visibilitychange', iniciar);
+
         window.addEventListener('resize', desenhar);
         desenhar();
+        iniciar();
     })();
 </script>
 
