@@ -12,7 +12,7 @@
     <!-- hero-section -->
     <section class="bzu-hero">
         <span class="bzu-blob bzu-blob--hero" aria-hidden="true"></span>
-        <div class="bzu-hero__texto">
+        <div class="bzu-hero__texto" data-reveal>
             <h1>Quem é a <span class="destaque">Bzu</span> Tech?</h1>
             <p class="body-md">
                 A Bzu é uma empresa de IoT que permite a coleta de dados operacionais
@@ -21,7 +21,7 @@
         </div>
 
         <!-- bzu-sensor-hero: vídeo em loop (o PNG é o quadro inicial / fallback), como no Início -->
-        <video class="bzu-hero__midia"
+        <video class="bzu-hero__midia" data-reveal="midia" style="--reveal-delay: 120ms"
                autoplay muted loop playsinline preload="metadata"
                poster="{% static 'assets_brian/sobre a bzu/bzu-sensor-hero.png' %}"
                width="790" height="444"
@@ -33,7 +33,7 @@
     <!-- services-section -->
     <section class="bzu-servicos">
         <span class="bzu-blob bzu-blob--servicos" aria-hidden="true"></span>
-        <div class="bzu-intro">
+        <div class="bzu-intro" data-reveal>
             <h2 class="text-h3">Como a Bzu pode te ajudar?</h2>
             <p class="body-md">
                 A Bzu cria o aparelho que mede, conecta esse aparelho à internet e entrega os dados
@@ -43,15 +43,15 @@
         </div>
 
         <div class="bzu-chats">
-            <article class="bzu-chat">
+            <article class="bzu-chat" data-reveal="esquerda">
                 <h3 class="text-h6">Dados em tempo real</h3>
                 <p class="body-md">Na plataforma da Bzu você monta gráficos e alertas com as informações dos sensores.</p>
             </article>
-            <article class="bzu-chat bzu-chat--direita">
+            <article class="bzu-chat bzu-chat--direita" data-reveal="direita">
                 <h3 class="text-h6">Hardware</h3>
                 <p class="body-md">A Bzu pode desenvolver um hardware personalizado para a sua necessidade.</p>
             </article>
-            <article class="bzu-chat">
+            <article class="bzu-chat" data-reveal="esquerda">
                 <h3 class="text-h6">Fornecedor único</h3>
                 <p class="body-md">A Bzu cuida tanto do hardware quanto do software que você precisa.</p>
             </article>
@@ -61,7 +61,7 @@
     <!-- case-section -->
     <section class="bzu-casos" aria-labelledby="bzu-casos-titulo">
         <span class="bzu-blob bzu-blob--casos" aria-hidden="true"></span>
-        <div class="bzu-intro">
+        <div class="bzu-intro" data-reveal>
             <h2 class="text-h3" id="bzu-casos-titulo">Casos reais de projetos da Bzu Tech</h2>
             <p class="body-md">
                 Conheça como a Bzu aplica suas soluções na prática nestes projetos. Cada um exigiu
@@ -69,7 +69,7 @@
             </p>
         </div>
 
-        <div class="bzu-carrossel" data-carrossel>
+        <div class="bzu-carrossel" data-carrossel data-reveal="midia">
             <ul class="bzu-carrossel__lista" aria-live="polite">
                 <li class="case-card" tabindex="0" data-pos="0">
                     <img src="{% static 'assets_brian/sobre a bzu/case-lafepe.png' %}" alt="Logo do LAFEPE Medicamentos" width="446" height="446">
@@ -110,14 +110,14 @@
     <!-- cta-section -->
     <section class="bzu-cta">
         <span class="bzu-blob bzu-blob--cta" aria-hidden="true"></span>
-        <div class="bzu-cta__texto">
+        <div class="bzu-cta__texto" data-reveal>
             <h2 class="text-h3">Quer saber mais sobre a Bzu?</h2>
             <p class="body-md">
                 Elaboramos um chatbot com IA integrada para informar de maneira coerente os serviços,
                 os hardwares e os softwares da Bzu Tech.
             </p>
         </div>
-        <div class="bzu-cta__botoes">
+        <div class="bzu-cta__botoes" data-reveal style="--reveal-delay: 120ms">
             <a href="https://www.bzutech.com.br/" class="button button--outline-secondary" target="_blank" rel="noopener">Site da Bzu Tech</a>
             <a href="{% url 'ia_chat' %}" class="button button--primary">Fale com BRIAN</a>
         </div>
@@ -135,14 +135,15 @@
     .bzu-servicos > :not(.bzu-blob),
     .bzu-casos > :not(.bzu-blob) { position: relative; }
 
-    /* Formas orange-50: Figma limita o raio de 402px à metade do lado ⇒ 50%, um canto reto */
+    /* Formas orange-50 / purple-50: Figma limita o raio de 402px à metade do lado ⇒ 50%, um canto reto */
     .bzu-blob {
         position: absolute;
         background: var(--surface-default);
         pointer-events: none;
         aspect-ratio: 1;
     }
-    .bzu-blob--hero {                 /* 386px, canto reto embaixo à direita (Figma: vetor girado 180°); desce 167px sobre a faixa escura */
+    .bzu-blob--hero {                 /* 386px purple-50, canto reto embaixo à direita (Figma: vetor girado 180°); desce 167px sobre a faixa escura */
+        background: var(--purple-50);
         z-index: 2;
         bottom: -167px;
         right: 0;
@@ -158,14 +159,15 @@
     }
     .bzu-blob--casos {                /* 464px, canto reto embaixo à direita (girado 180°); atrás dos cards */
         z-index: 0;
-        top: 636px;
+        top: 510px;                   /* Figma: y 2370 − seção 1860 */
         right: 0;
         width: var(--blob-casos, 464px);
         border-radius: 50% 50% 0 50%;
     }
-    .bzu-blob--cta {                  /* 312px, canto reto embaixo à esquerda; invade o rodapé 16px */
+    .bzu-blob--cta {                  /* 312px purple-50, canto reto embaixo à esquerda; termina 110px acima do rodapé (Figma y 2986–3298, rodapé em 3408) */
+        background: var(--purple-50);
         z-index: 2;
-        bottom: -16px;
+        bottom: 110px;
         left: 0;
         width: var(--blob-pequeno, 312px);
         border-radius: 50% 50% 50% 0;
@@ -238,11 +240,12 @@
         justify-content: center;
         gap: 12px;
         padding: 24px;
-        background: var(--surface-action);
+        background: var(--surface-action-secondary);   /* Figma: balões da esquerda em Surface/action-secondary (purple-500) */
         color: var(--text-on-action);
         border-radius: 80px 82px 82px 0;  /* Figma 80/402/402/0, 402 limitado a 82 (metade de 164) */
     }
     .bzu-chat--direita {
+        background: var(--surface-action);              /* Figma: balão da direita em Surface/action (orange-500) */
         max-width: 509px;
         align-self: flex-end;
         border-radius: 82px 80px 0 82px;  /* Figma 402/80/0/402 */

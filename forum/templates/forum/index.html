@@ -11,13 +11,13 @@
 
     <!-- hero-section -->
     <section class="inicio-hero">
-        <h1 class="inicio-hero__titulo">
+        <h1 class="inicio-hero__titulo" data-reveal>
             Transformando o <span class="destaque">complexo</span>
             em <span class="destaque">simples</span> com IA
         </h1>
 
         <!-- brian-chat-hero: vídeo em loop (o PNG é o quadro inicial / fallback) -->
-        <video class="inicio-hero__preview"
+        <video class="inicio-hero__preview" data-reveal="midia" style="--reveal-delay: 120ms"
                autoplay muted loop playsinline preload="metadata"
                poster="{% static 'assets_brian/img/brian-chat-hero.png' %}"
                width="868" height="488"
@@ -30,7 +30,7 @@
     <section class="inicio-servico">
         <span class="inicio-blob inicio-blob--servico" aria-hidden="true"></span>
 
-        <div class="inicio-servico__intro">
+        <div class="inicio-servico__intro" data-reveal>
             <h2 class="text-h3">Seu serviço em um chat com IA</h2>
             <p class="body-md">
                 Fornecemos um chat de IA contextualizado com os seus serviços, métricas,
@@ -39,7 +39,7 @@
             </p>
         </div>
 
-        <div class="inicio-servico__cards">
+        <div class="inicio-servico__cards" data-reveal-stagger>
             <article class="inicio-card inicio-card--largo">
                 <div class="inicio-card__conteudo">
                     <h3 class="inicio-card__titulo">
@@ -72,7 +72,7 @@
     <section class="inicio-cta">
         <span class="inicio-blob inicio-blob--cta" aria-hidden="true"></span>
 
-        <div class="inicio-cta__texto">
+        <div class="inicio-cta__texto" data-reveal>
             <h2 class="text-h3">Você pergunta e o BRIAN responde com versatilidade</h2>
             <p class="body-md">
                 O chatbot é uma maneira adaptável de comunicar o seu serviço. Assim, os usuários
@@ -80,7 +80,7 @@
             </p>
         </div>
 
-        <div class="inicio-cta__botoes">
+        <div class="inicio-cta__botoes" data-reveal style="--reveal-delay: 120ms">
             <a href="{% url 'sobre_empresa' %}" class="button button--outline">Sobre a Bzu Tech</a>
             <a href="{% url 'ia_chat' %}" class="button button--primary">Fale com BRIAN</a>
         </div>
@@ -99,7 +99,8 @@
         background: var(--orange-50);
         pointer-events: none;
     }
-    .inicio-blob--servico {          /* 355px, canto reto embaixo à direita, por cima da faixa escura */
+    .inicio-blob--servico {          /* 355px, canto reto embaixo à direita, por cima do vídeo e da faixa escura (como no Sobre a Bzu) */
+        z-index: 2;
         top: -165px;
         right: 0;
         width: var(--blob-servico, 355px);
@@ -214,7 +215,7 @@
     /* ---------- Chamada final ---------- */
     .inicio-cta {
         position: relative;
-        z-index: 1;                    /* a forma da esquerda passa por cima do rodapé */
+        z-index: 1;                    /* a forma da esquerda fica por cima da faixa escura (o rodapé continua por cima de tudo) */
         display: flex;
         flex-direction: column;
         align-items: center;

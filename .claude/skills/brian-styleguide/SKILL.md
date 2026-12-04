@@ -49,7 +49,8 @@ Primary = Orange · Secondary = Purple · Error = Red · Success = Green · Warn
 | action-secondary-hover | Secondary/900 | #060206 |
 | action-hover-alt | Primary/50 | #fbeae5 |
 | action-secondary-hover-alt | Secondary/50 | #f4ebf5 |
-| success / error / warning / information | */50 | #d2fcd1 / #fbeae9 / #fbeae5 / #e9eefb |
+| success / error / warning | */50 | #d2fcd1 / #fbeae9 / #fbeae5 |
+| information | **Information/100** (changed 2026-12-04; was /50) | #d2defb |
 | information-dark | Information/625 | #1900bb |
 | disabled | Neutral/100 | #dedede |
 | dark | Neutral/775 | #1e1e1e |
@@ -208,7 +209,7 @@ Props: Label, `icon-left`/`icon-right` (bools, 24×24 swap).
 | Type | default (text+icon) | hover |
 |---|---|---|
 | default | Text/action #d34416 | Text/action-hover-alt #9e2702 |
-| info | Text/on-action #fff (for use on solid blue banner) | Text/information #2827ff |
+| info | Text/information #2827ff (used on the light-blue info card) | #1900bb |
 | error | #fff | text Text/error #79011d, icon Icon/error #ba0131 |
 | success | #fff | Text/success #004d0c |
 | warning | #fff | Text/warning #9e2702 |
@@ -242,8 +243,8 @@ This is the ONLY dark surface family; it uses the `*-dark` semantic tokens (stil
 - In the side bar instance: title **Carlito Bold 24/28 (H5)**, `Text/heading-dark` #dedede; icons `Icon/on-action` #ffffff.
 - (Component default: Body/lg 20/24 #b2b2b2, icons #b2b2b2 — the side bar overrides it.)
 
-**`.info-card`** (login nudge): bg `Surface/information-dark` #1900bb, border `Border/information` #2827ff **1px OUTSIDE**, radius 4 (visible 5), vertical gap 12, padding 12.
-- `Info` icon 24 white → text Body/md 16/20 #fff ("Entre na sua conta para salvar histórico.") → gap 4 → Link Type=info "Fazer login" (white, underlined).
+**`.info-card`** (login nudge, updated 2026-12-04): bg `Surface/information` #d2defb, border `Border/information` #2827ff **1px OUTSIDE**, radius 4 (visible 5), vertical gap 12, padding 12.
+- `Info` icon 24 `Icon/information` #2827ff → text Body/md 16/20 `Text/information` #2827ff ("Entre na sua conta para salvar histórico.") → gap 4 → Link Type=info "Fazer login" (#2827ff, underlined).
 
 **`.conversas`** list: vertical gap 10. `.newconversation-item` first, optional hint (Body/md, `Text/caption-dark` #8a8a8a), then `.conversation-item`s, all full width.
 
@@ -256,6 +257,7 @@ This is the ONLY dark surface family; it uses the `*-dark` semantic tokens (stil
 | disabled | #dedede | #636363, text/icon #636363 |
 
 **`.conversation-item`** (one history entry): padding 14/10, gap 10, radius 4 + 1px OUTSIDE stroke, text Body/md #b2b2b2, height 48 (visible 50).
+- Open/active conversation (user decision 2026-12-04): border Neutral/500 #636363 (a lighter grey, **not orange**), text #eeeeee.
 | Status | bg / border |
 |---|---|
 | default | Surface/dark #1e1e1e / Border/dark #1e1e1e |
@@ -335,12 +337,12 @@ Footer column headings (NAVEGAÇÃO / SUPORTE / PRODUTO) come from the prototype
 |---|---|---|---|---|
 | default | Surface/default #fbeae5 | Border/default #fbd4c9 | Text/body #1e1e1e, link #d34416 | Border/action-hover-alt #9e2702 |
 | error | Surface/error #fbeae9 | Border/error #ba0131 | Text/error #79011d | #ba0131 |
-| information | Surface/information #e9eefb | Border/information #2827ff | Text/information #2827ff | #2827ff |
+| information | Surface/information #d2defb | Border/information #2827ff | Text/information #2827ff | #2827ff |
 | success | Surface/success #d2fcd1 | Border/success #027919 | Text/success #004d0c | #027919 |
 | warning | Surface/warning #fbeae5 | Border/warning #ff5826 | Text/warning #9e2702 | #ff5826 |
 
-**`.info-card`** (solid info banner, also used in Side Bar §2.9): bg #1900bb, border #2827ff 1px OUTSIDE, radius 4, padding 12, gap 12; white Info icon → `.text-info` (Body/md #fff) → gap 4 → Link Type=info (white underlined; hover #2827ff).
-**`.text-info`**: plain Body/md `Text/body` #1e1e1e text block (white when inside info-card).
+**`.info-card`** (info banner, also used in Side Bar §2.9; light since 2026-12-04): bg Surface/information #d2defb, border #2827ff 1px OUTSIDE, radius 4, padding 12, gap 12; blue Info icon → `.text-info` (Body/md #2827ff) → gap 4 → Link Type=info (#2827ff underlined).
+**`.text-info`**: plain Body/md `Text/body` #1e1e1e text block (Text/information #2827ff inside info-card).
 
 ### 2.19 Case Cards — page `957:62`
 Variants `Status = default | hover`. Props: Card-Content (bool), Card-text (title), Case-study (body).

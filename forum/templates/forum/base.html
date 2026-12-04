@@ -13,7 +13,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Geist+Mono:wght@400&family=Momo+Trust+Display&family=Momo+Trust+Sans:wght@400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
+
+    <!-- Entradas ao rolar: liga antes da página aparecer (evita o conteúdo "piscar"); sem JS tudo fica visível -->
+    <script>
+        if ('IntersectionObserver' in window) document.documentElement.classList.add('js-revela');
+    </script>
 
 </head>
 
@@ -133,6 +138,71 @@
             document.addEventListener('focusout', function (e) {
                 if (e.target.removeAttribute) e.target.removeAttribute('data-foco-teclado');
             });
+        })();
+
+        /* Parallax das formas decorativas: elas andam mais devagar que a página ao rolar.
+           Usa a propriedade `translate` (não mexe no `transform`) e respeita "reduzir movimento". */
+        (function () {
+            const formas = document.querySelectorAll('.inicio-blob, .fale-blob, .bzu-blob');
+            const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
+            if (!formas.length) return;
+            const VELOCIDADE = 0.15;
+            let agendado = false;
+
+            function atualizar() {
+                agendado = false;
+                const meio = window.innerHeight / 2;
+                formas.forEach(function (forma) {
+                    if (reduzir.matches) { forma.style.translate = ''; return; }
+                    const atual = parseFloat(forma.dataset.parallax || '0');
+                    const caixa = forma.getBoundingClientRect();
+                    const centro = caixa.top - atual + caixa.height / 2;   /* posição sem o deslocamento */
+                    /* limita a distância: fora da tela a forma não precisa continuar se deslocando */
+                    const dist = Math.max(-window.innerHeight, Math.min(window.innerHeight, meio - centro));
+                    const desloc = Math.round(dist * VELOCIDADE);
+                    forma.dataset.parallax = desloc;
+                    forma.style.translate = '0 ' + desloc + 'px';
+                });
+            }
+            function agendar() {
+                if (!agendado) { agendado = true; requestAnimationFrame(atualizar); }
+            }
+            window.addEventListener('scroll', agendar, { passive: true });
+            window.addEventListener('resize', agendar);
+            reduzir.addEventListener('change', agendar);
+            atualizar();
+        })();
+
+        /* Entradas ao rolar: cada elemento com [data-reveal] entra uma única vez, quando aparece na tela.
+           [data-reveal-stagger] no pai faz os filhos entrarem um depois do outro (90ms, no máximo 4 passos). */
+        (function () {
+            if (!document.documentElement.classList.contains('js-revela')) return;
+            document.querySelectorAll('[data-reveal-stagger]').forEach(function (grupo) {
+                const tipo = grupo.getAttribute('data-reveal-stagger');
+                Array.prototype.forEach.call(grupo.children, function (filho, i) {
+                    if (!filho.hasAttribute('data-reveal')) filho.setAttribute('data-reveal', tipo);
+                    filho.style.setProperty('--reveal-delay', Math.min(i, 4) * 90 + 'ms');
+                });
+            });
+            const itens = document.querySelectorAll('[data-reveal]');
+            const observador = new IntersectionObserver(function (entradas) {
+                entradas.forEach(function (entrada) {
+                    if (!entrada.isIntersecting) return;
+                    const el = entrada.target;
+                    observador.unobserve(el);
+                    el.classList.add('is-visivel');
+                    /* terminada a entrada, devolve o elemento ao estado normal (hover etc. sem atraso) */
+                    el.addEventListener('transitionend', function fim(e) {
+                        const ultima = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'opacity' : 'transform';
+                        if (e.target !== el || e.propertyName !== ultima) return;
+                        el.removeEventListener('transitionend', fim);
+                        el.removeAttribute('data-reveal');
+                        el.classList.remove('is-visivel');
+                        el.style.removeProperty('--reveal-delay');
+                    });
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+            itens.forEach(function (el) { observador.observe(el); });
         })();
     </script>
 </body>

@@ -41,7 +41,7 @@
     --surface-success: var(--green-50);
     --surface-error: var(--red-50);
     --surface-warning: var(--orange-50);
-    --surface-information: var(--blue-50);
+    --surface-information: var(--blue-100);
     --surface-information-dark: var(--blue-625);
     --surface-disabled: var(--grey-100);
     --surface-dark: var(--grey-775);
@@ -642,6 +642,8 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 /* ===== RODAPÉ (Figma: Protótipo final / footer) ===== */
 .footer {
+    position: relative;
+    z-index: 5;                 /* fica sempre por cima das formas decorativas (inclusive com o parallax) */
     margin-top: auto;
     padding: 50px var(--pad-x);
     background: var(--grey-900);
@@ -945,10 +947,10 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     width: calc(100% + 2px);
     margin: -1px;
     padding: 12px;
-    background: var(--blue-625);
-    border: 1px solid var(--blue-500);
+    background: var(--surface-information);   /* Figma: Surface/information (blue-100) */
+    border: 1px solid var(--border-information);
     border-radius: 5px;
-    color: var(--white);
+    color: var(--text-information);
 }
 .chat-info svg { flex-shrink: 0; }
 .chat-info__texto { display: flex; flex-direction: column; gap: 4px; }
@@ -957,11 +959,11 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     font-family: var(--font-body);
     font-size: var(--fs-body-md);
     line-height: var(--lh-body-md);
-    color: var(--white);
+    color: var(--text-information);
 }
 .chat-info__texto a { align-self: flex-start; text-decoration: underline; }
-.chat-info__texto a:hover { color: var(--blue-100); }
-.chat-info__texto a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.chat-info__texto a:hover { color: var(--blue-625); }
+.chat-info__texto a:focus-visible { outline: 2px solid var(--border-information); outline-offset: 2px; }
 
 /* .conversas */
 .conversation-list { display: flex; flex-direction: column; gap: 10px; }
@@ -995,7 +997,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
     background: var(--grey-775);
     border: 1px solid var(--grey-775);
 }
-.conversation-item.active { border-color: var(--orange-500); color: var(--grey-50); }
+.conversation-item.active { border-color: var(--grey-500); color: var(--grey-50); }   /* conversa aberta: borda cinza mais clara */
 .conversation-link {
     flex: 1;
     min-width: 0;
@@ -1322,7 +1324,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 .alerta--aviso   { --alerta-cor: var(--orange-375); --alerta-fundo: var(--orange-50); --alerta-texto: var(--orange-625); }
 .alerta--erro    { --alerta-cor: var(--red-500);    --alerta-fundo: var(--red-50);    --alerta-texto: var(--red-625); }
 .alerta--sucesso { --alerta-cor: var(--green-500);  --alerta-fundo: var(--green-50);  --alerta-texto: var(--green-625); }
-.alerta--info    { --alerta-cor: var(--blue-500);   --alerta-fundo: var(--blue-50);   --alerta-texto: var(--blue-500); }
+.alerta--info    { --alerta-cor: var(--blue-500);   --alerta-fundo: var(--surface-information); --alerta-texto: var(--text-information); }
 .alerta__mensagem,
 .alerta__link {
     font-family: var(--font-body);
@@ -1551,4 +1553,45 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 
 @media (prefers-reduced-motion: reduce) {
     :root { --slide-dur: 0s; --fade-dur: 0s; }
+}
+
+/* ==========================================================================
+   ENTRADAS AO ROLAR (motion)
+   Personalidade "premium/calma": sobe 28px e aparece, desacelerando ao chegar
+   (MD3 emphasized decelerate). Sem exagero (overshoot 0) — é conteúdo, não gesto.
+   Balões entram do lado do "rabinho" (origem no canto reto), como uma mensagem chegando.
+   Só vale com JS (html.js-revela); com "reduzir movimento" vira um fade curto.
+   ========================================================================== */
+:root {
+    --ease-entrada: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --reveal-dur: 800ms;
+}
+html.js-revela [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 500ms ease-out, transform var(--reveal-dur) var(--ease-entrada);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+html.js-revela [data-reveal="midia"] {          /* vídeos/fotos: sobem e "assentam" de leve */
+    transform: translate3d(0, 40px, 0) scale(0.96);
+}
+html.js-revela [data-reveal="esquerda"] {       /* balão da esquerda: rabinho embaixo à esquerda */
+    transform: translate3d(-48px, 12px, 0) scale(0.94);
+    transform-origin: 0 100%;
+}
+html.js-revela [data-reveal="direita"] {        /* balão da direita: rabinho embaixo à direita */
+    transform: translate3d(48px, 12px, 0) scale(0.94);
+    transform-origin: 100% 100%;
+}
+html.js-revela [data-reveal].is-visivel {
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.js-revela [data-reveal],
+    html.js-revela [data-reveal].is-visivel {
+        transform: none;
+        transition: opacity 200ms ease;
+        transition-delay: 0ms;
+    }
 }
