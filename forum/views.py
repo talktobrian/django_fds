@@ -5,8 +5,13 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
-from .models import Feedback, Conversa, Mensagem, QuizResultado
-from .services import chamar_claude, gerar_resposta_brian, ErroBrian
+from .models import Feedback, Conversa, Mensagem, QuizResultado, CliqueContato
+from .services import (
+    chamar_claude, gerar_resposta_brian, ErroBrian,
+    separar_marcadores, gerar_mensagem_whatsapp, link_whatsapp,
+    MENSAGEM_WHATSAPP_PADRAO, CONTATO_WHATSAPP, CONTATO_SITE,
+    CONTATO_LIGAR, TELEFONE_ATENDIMENTO_TEXTO,
+)
 from .quiz import PERGUNTAS, PERGUNTAS_CONTEXTO, PERFIS_INFO, calcular_perfil, limpar_texto
 from django.db import IntegrityError
 
@@ -56,7 +61,38 @@ def sobre_nos(request):
 def sobre_empresa(request):
     return render(request, 'forum/sobre_empresa.html')
 
-LIMITE_HISTORICO = 20  
+LIMITE_HISTORICO = 20
+
+# Sugestões de perguntas no começo da conversa, pela área escolhida no quiz
+SUGESTOES_INICIAIS = {
+    "padrao": [
+        "O que é Internet das Coisas?",
+        "Como funciona a solução da BZU?",
+        "Quanto minha empresa pode estar perdendo sem monitoramento?",
+    ],
+    "Comércio e varejo": [
+        "Como monitorar a geladeira e o freezer da minha loja?",
+        "Dá para reduzir a conta de energia da loja?",
+        "Quanto eu posso estar perdendo sem monitoramento?",
+    ],
+    "Indústria": [
+        "Como evitar paradas inesperadas nas máquinas?",
+        "Como medir o consumo de energia de cada máquina?",
+        "Quanto minha fábrica pode estar perdendo hoje?",
+    ],
+    "Alimentos e cadeia fria": [
+        "Como receber um alerta quando a câmara fria esquentar?",
+        "Como a BZU ajudou o LAFEPE?",
+        "Quanto eu perco se um freezer falhar de madrugada?",
+    ],
+    "Agronegócio": [
+        "Funciona em fazenda sem internet boa?",
+        "O que dá para monitorar na minha produção?",
+        "Quanto posso estar perdendo com as condições do ambiente?",
+    ],
+}
+
+ACOES_CONTATO = {acao for acao, _ in CliqueContato.ACOES}
 
 def _conversa_ativa(request):
     """Devolve a conversa da sessão (ou None), garantindo que é do dono certo."""
@@ -261,15 +297,33 @@ def ia_chat(request):
         if arquivo:
             texto_usuario = f"[Arquivo anexado: {arquivo.name}]\n{user_message}".strip()
 
+        # Tira os códigos [OFERECER_...] do texto que a pessoa vê.
+        # No banco a resposta fica com os códigos, para o Brian saber o que já ofereceu.
+        texto_resposta, marcadores = separar_marcadores(resposta)
+
         Mensagem.objects.create(conversa=conversa, papel="user", texto=texto_usuario)
-        Mensagem.objects.create(conversa=conversa, papel="assistant", texto=resposta)
+        msg_brian = Mensagem.objects.create(conversa=conversa, papel="assistant", texto=resposta)
         conversa.save(update_fields=["atualizada_em"])
 
-        return JsonResponse({"reply": resposta, "nova_conversa": criada})
+        return JsonResponse({
+            "reply": texto_resposta,
+            "mensagem_id": msg_brian.id,
+            "oferecer_contato": marcadores["contato"],
+            "oferecer_explicacao": marcadores["explicacao"],
+            "nova_conversa": criada,
+        })
 
     # GET: renderiza a página com o histórico e a barra lateral
     conversa = _conversa_ativa(request)
-    mensagens = conversa.mensagens.all() if conversa else []
+    mensagens = [
+        {
+            "id": m.id,
+            "papel": m.papel,
+            "texto": separar_marcadores(m.texto)[0],
+            "avaliacao": m.avaliacao,
+        }
+        for m in conversa.mensagens.all()
+    ] if conversa else []
     conversas = (
         Conversa.objects.filter(usuario=request.user).order_by("-atualizada_em")
         if request.user.is_authenticated else []
@@ -284,7 +338,91 @@ def ia_chat(request):
         "perguntas": _perguntas_para_template(),
         "iniciar_quiz": perfil is None and not mensagens,
         "perguntas_contexto": _contexto_para_template(),
+        "segmento_atual": _contexto_atual(request).get("segmento", ""),
+        "sugestoes": SUGESTOES_INICIAIS,
+        "contato_whatsapp": CONTATO_WHATSAPP,
+        "contato_site": CONTATO_SITE,
+        "contato_ligar": CONTATO_LIGAR,
+        "contato_ligar_texto": TELEFONE_ATENDIMENTO_TEXTO,
     })
+
+
+def _mensagem_whatsapp(request, conversa):
+    """Mensagem que já vai escrita no WhatsApp: área do quiz + resumo da conversa."""
+    contexto = _contexto_atual(request)
+    respostas = _respostas_atual(request)
+
+    area = contexto.get("segmento")
+    dados_quiz = {}
+    if area:
+        dados_quiz["Business area"] = area
+    if respostas.get("q4"):
+        dados_quiz["How they monitor today"] = respostas["q4"]
+    if respostas.get("q5"):
+        dados_quiz["Buying stage"] = respostas["q5"]
+
+    # Se o resumo falhar, vai pelo menos a área da empresa
+    padrao = MENSAGEM_WHATSAPP_PADRAO
+    if area:
+        padrao += f" Minha empresa é da área de {area}."
+
+    linhas = []
+    if conversa:
+        ultimas = list(conversa.mensagens.order_by("-id")[:LIMITE_HISTORICO])
+        ultimas.reverse()
+        for m in ultimas:
+            quem = "Customer" if m.papel == "user" else "Brian"
+            linhas.append(f"{quem}: {separar_marcadores(m.texto)[0][:800]}")
+
+    return gerar_mensagem_whatsapp("\n".join(linhas), dados_quiz, padrao)
+
+
+@require_POST
+def contato_clique(request):
+    """Salva cada clique nos botões de contato. No "Sim", também monta o link do WhatsApp com o resumo."""
+    acao = request.POST.get("acao", "")
+    if acao not in ACOES_CONTATO:
+        return JsonResponse({"erro": "Ação inválida."}, status=400)
+
+    if not request.session.session_key:
+        request.session.save()
+
+    conversa = _conversa_ativa(request)
+    clique = CliqueContato(
+        conversa=conversa,
+        usuario=request.user if request.user.is_authenticated else None,
+        sessao=request.session.session_key or "",
+        acao=acao,
+    )
+
+    dados = {"ok": True}
+    if acao == "sim":
+        mensagem = _mensagem_whatsapp(request, conversa)
+        clique.resumo = mensagem
+        dados["whatsapp"] = link_whatsapp(mensagem)
+
+    clique.save()
+    return JsonResponse(dados)
+
+
+@require_POST
+def avaliar_mensagem(request, mensagem_id):
+    """👍 (1), 👎 (-1) ou tirar a avaliação (0) de uma resposta do Brian da conversa atual."""
+    conversa = _conversa_ativa(request)
+    if conversa is None:
+        return JsonResponse({"erro": "Conversa não encontrada."}, status=404)
+
+    mensagem = conversa.mensagens.filter(id=mensagem_id, papel="assistant").first()
+    if mensagem is None:
+        return JsonResponse({"erro": "Mensagem não encontrada."}, status=404)
+
+    valor = request.POST.get("valor")
+    if valor not in {"1", "-1", "0"}:
+        return JsonResponse({"erro": "Avaliação inválida."}, status=400)
+
+    mensagem.avaliacao = None if valor == "0" else int(valor)
+    mensagem.save(update_fields=["avaliacao"])
+    return JsonResponse({"ok": True})
 
 
 @require_POST
