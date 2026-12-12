@@ -28,12 +28,17 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    # Barra o commit se alguém mudar o models.py e esquecer de gerar a migração
+    - name: Conferir se as migrações estão em dia
+      run: |
+        python manage.py makemigrations --check --dry-run
+
     - name: Executar suíte de testes (Django & Selenium Headless)
       env:
         HEADLESS: 'true'
         CI: 'true'
       run: |
-        python manage.py test tests_e2e
+        python manage.py test
 
   deploy:
     needs: build-and-test
