@@ -53,7 +53,7 @@
                 </form>
 
                 {% for c in conversas %}
-                <div class="conversation-item{% if c.id == conversa_atual_id %} active{% endif %}">
+                <div class="conversation-item{% if c.id == conversa_atual_id %} active{% endif %}" data-conversa-id="{{ c.id }}">
                     <a href="{% url 'abrir_conversa' c.id %}" class="conversation-link" title="{{ c.titulo }}"{% if c.id == conversa_atual_id %} aria-current="page"{% endif %}>{{ c.titulo|default:"Conversa sem título" }}</a>
                     <form method="post" action="{% url 'apagar_conversa' c.id %}" onsubmit="return confirm('Apagar esta conversa?');">
                         {% csrf_token %}
@@ -379,6 +379,9 @@
     const CSRF = "{{ csrf_token }}";
     const CONTATO_URL = "{% url 'contato_clique' %}";
     const AVALIAR_URL = "{% url 'avaliar_mensagem' 0 %}"; // o 0 é trocado pelo id da mensagem
+    const ABRIR_URL = "{% url 'abrir_conversa' 0 %}";
+    const APAGAR_URL = "{% url 'apagar_conversa' 0 %}";
+    const LOGADO = "{{ user.is_authenticated|yesno:'sim,nao' }}" === "sim";
     const SUGESTOES = JSON.parse(document.getElementById('brian-sugestoes').textContent);
 
     // Links de contato da BZU (vêm do services.py)
@@ -433,6 +436,11 @@
 
         chatAlertas.appendChild(alerta);
         return alerta;
+    }
+
+    // Troca o 0 do endereço pelo id certo (ex.: /chat/0/apagar/ -> /chat/12/apagar/)
+    function urlComId(modelo, id) {
+        return modelo.replace(/\/0(\/|$)/, '/' + id + '$1');
     }
 
     // POST com o token CSRF
@@ -558,6 +566,7 @@
                 if (data.oferecer_contato) depois = oferecerContato;
                 else if (data.oferecer_explicacao) depois = oferecerExplicacao;
                 digitarMensagem(data.reply, { id: data.mensagem_id, aoTerminar: depois });
+                if (data.conversa) atualizarLateral(data.conversa, data.nova_conversa);
             } else {
                 // Erro do servidor (ex.: 500): alerta em vez de mostrar o erro técnico no chat
                 mostrarAlerta('erro', 'Não consegui responder agora.', tentarDeNovo);
@@ -677,6 +686,74 @@
         }, 15);
     }
 
+    /* ---------- Barra lateral: conversa aparece na hora ---------- */
+
+    // Coloca a conversa atual no topo da lista (cria o item se for nova)
+    function atualizarLateral(conversa, nova) {
+        if (!LOGADO) return; // visitante não tem histórico salvo na conta
+        const lista = document.querySelector('.conversation-list');
+        if (!lista) return;
+
+        lista.querySelectorAll('.conversation-item.active').forEach(function (el) {
+            el.classList.remove('active');
+            const link = el.querySelector('.conversation-link');
+            if (link) link.removeAttribute('aria-current');
+        });
+
+        let item = lista.querySelector('.conversation-item[data-conversa-id="' + conversa.id + '"]');
+        if (!item && nova) {
+            const vazio = lista.querySelector('.sidebar-empty');
+            if (vazio) vazio.remove();
+            item = criarItemConversa(conversa);
+        }
+        if (!item) return;
+
+        item.classList.add('active');
+        item.querySelector('.conversation-link').setAttribute('aria-current', 'page');
+
+        // Logo depois do botão "Nova Conversa"
+        const formNova = lista.querySelector('form');
+        if (formNova) formNova.after(item); else lista.prepend(item);
+    }
+
+    // Mesmo HTML dos itens que o Django desenha na lateral
+    function criarItemConversa(conversa) {
+        const item = document.createElement('div');
+        item.className = 'conversation-item';
+        item.dataset.conversaId = conversa.id;
+
+        const link = document.createElement('a');
+        link.href = urlComId(ABRIR_URL, conversa.id);
+        link.className = 'conversation-link';
+        link.title = conversa.titulo;
+        link.textContent = conversa.titulo;
+
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = urlComId(APAGAR_URL, conversa.id);
+        form.addEventListener('submit', function (e) {
+            if (!confirm('Apagar esta conversa?')) e.preventDefault();
+        });
+
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = 'csrfmiddlewaretoken';
+        token.value = CSRF;
+
+        const apagar = document.createElement('button');
+        apagar.type = 'submit';
+        apagar.className = 'conversation-delete';
+        apagar.title = 'Apagar conversa';
+        apagar.setAttribute('aria-label', 'Apagar conversa');
+        apagar.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M6 6L18 18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>';
+
+        form.appendChild(token);
+        form.appendChild(apagar);
+        item.appendChild(link);
+        item.appendChild(form);
+        return item;
+    }
+
     /* ---------- Links clicáveis ---------- */
 
     const REGEX_LINK = /(https?:\/\/[^\s]+)/g;
@@ -749,7 +826,7 @@
                 const anterior = atual;
                 atual = atual === valor ? 0 : valor;
                 pintar();
-                postar(AVALIAR_URL.replace('/0/', '/' + id + '/'), { valor: atual })
+                postar(urlComId(AVALIAR_URL, id), { valor: atual })
                     .then(function (r) {
                         if (!r.ok) throw new Error('erro');
                         if (atual !== 0) mostrarAlerta('sucesso', 'Obrigado pela avaliação!');

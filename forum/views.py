@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -311,6 +311,8 @@ def ia_chat(request):
             "oferecer_contato": marcadores["contato"],
             "oferecer_explicacao": marcadores["explicacao"],
             "nova_conversa": criada,
+            # Para a página colocar a conversa na barra lateral na hora
+            "conversa": {"id": conversa.id, "titulo": conversa.titulo or "Conversa sem título"},
         })
 
     # GET: renderiza a página com o histórico e a barra lateral
@@ -433,16 +435,20 @@ def nova_conversa(request):
 
 @login_required(login_url="login")
 def abrir_conversa(request, conversa_id):
-    conversa = get_object_or_404(Conversa, id=conversa_id, usuario=request.user)
-    request.session["conversa_id"] = conversa.id
+    # Se a conversa não existe mais (ou não é desta pessoa), volta para o chat em vez de dar "página não encontrada"
+    conversa = Conversa.objects.filter(id=conversa_id, usuario=request.user).first()
+    if conversa:
+        request.session["conversa_id"] = conversa.id
     return redirect("ia_chat")
 
 
 @require_POST
 @login_required(login_url="login")
 def apagar_conversa(request, conversa_id):
-    conversa = get_object_or_404(Conversa, id=conversa_id, usuario=request.user)
-    if request.session.get("conversa_id") == conversa.id:
-        request.session["conversa_id"] = None
-    conversa.delete()
+    # Se a conversa já foi apagada (clique duplo, aba antiga), só volta para o chat
+    conversa = Conversa.objects.filter(id=conversa_id, usuario=request.user).first()
+    if conversa:
+        if request.session.get("conversa_id") == conversa.id:
+            request.session["conversa_id"] = None
+        conversa.delete()
     return redirect("ia_chat")
