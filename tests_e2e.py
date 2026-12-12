@@ -65,9 +65,13 @@ class BzuTechE2ETests(StaticLiveServerTestCase):
             opcoes[0].click()
             time.sleep(1.5)
 
-        # 6. Responde consecutivamente às 6 perguntas escolhendo opções aleatórias
+        # 6. Responde consecutivamente às 7 perguntas escolhendo opções aleatórias
+        #    ("Outro" fica de fora: ele abre um campo de texto e travaria o teste)
         for _ in range(7):
-            opcoes = driver.find_elements(By.CLASS_NAME, "quiz-chat-opcao")
+            opcoes = [
+                o for o in driver.find_elements(By.CLASS_NAME, "quiz-chat-opcao")
+                if o.text.strip() != "Outro"
+            ]
             if opcoes:
                 opcao_sorteada = random.choice(opcoes)
                 opcao_sorteada.click()  # Clica em uma resposta aleatória

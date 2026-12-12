@@ -15,4 +15,7 @@ urlpatterns = [
     path('ia/nova/', views.nova_conversa, name='nova_conversa'),
     path('ia/<int:conversa_id>/', views.abrir_conversa, name='abrir_conversa'),
     path('ia/<int:conversa_id>/apagar/', views.apagar_conversa, name='apagar_conversa'),
+    # NOVO: cliques nos botões de contato (WhatsApp, Ligar, Site) e avaliação 👍👎
+    path('ia/contato/', views.contato_clique, name='contato_clique'),
+    path('ia/mensagem/<int:mensagem_id>/avaliar/', views.avaliar_mensagem, name='avaliar_mensagem'),
 ]
